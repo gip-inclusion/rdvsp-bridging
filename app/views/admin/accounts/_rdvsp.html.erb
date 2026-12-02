@@ -41,11 +41,21 @@
     <p>Aucun agent n’a encore autorisé la passerelle à utiliser l’API de RDV-SP.</p>
   <% end %>
 
-  <label class="form-label" for="rdvsp-authorization-link">
-    Lien d’autorisation à envoyer à un agent RDV-SP du partenaire <span class="text-muted">(valable 7 jours)</span>
-  </label>
-  <%= copy_field "rdvsp-authorization-link",
-                 "#{Rails.configuration.x.base_url}#{rdvsp_authorization_link_path(RdvspAuthorization.link_token(account))}" %>
+  <% authorization_link = capture do %>
+    <label class="form-label" for="rdvsp-authorization-link">
+      Lien d’autorisation à envoyer à un agent RDV-SP du partenaire <span class="text-muted">(valable 7 jours)</span>
+    </label>
+    <%= copy_field "rdvsp-authorization-link",
+                   "#{Rails.configuration.x.base_url}#{rdvsp_authorization_link_path(RdvspAuthorization.link_token(account))}" %>
+  <% end %>
+  <% if authorization && !authorization.lost? %>
+    <details>
+      <summary class="fs-sm fw-bold">Lien d’autorisation</summary>
+      <div class="mt-2"><%= authorization_link %></div>
+    </details>
+  <% else %>
+    <%= authorization_link %>
+  <% end %>
 
   <% if account.usager_imports.any? %>
     <h3 class="h5 mt-4">Imports de bénéficiaires</h3>
@@ -65,14 +75,26 @@
   <% end %>
 
   <h3 class="h5 mt-4">Bouton « Prendre RDV »</h3>
+  <% agent_authorizations = account.rdvsp_agent_authorizations.order(:created_at) %>
   <% if Pipedrive::App.configured? %>
-    <label class="form-label" for="pipedrive-installation-link">
-      Lien d’installation à envoyer aux utilisateurs Pipedrive du partenaire
-      <span class="text-muted">(chacun l’ouvre une fois)</span>
-    </label>
-    <div class="mb-3">
-      <%= copy_field "pipedrive-installation-link", "#{Rails.configuration.x.base_url}#{pipedrive_installation_path}" %>
-    </div>
+    <% installation_link = capture do %>
+      <label class="form-label" for="pipedrive-installation-link">
+        Lien d’installation à envoyer aux utilisateurs Pipedrive du partenaire
+        <span class="text-muted">(chacun l’ouvre une fois)</span>
+      </label>
+      <div class="mb-3">
+        <%= copy_field "pipedrive-installation-link", "#{Rails.configuration.x.base_url}#{pipedrive_installation_path}" %>
+      </div>
+    <% end %>
+    <%# Installations aren't recorded: a first click on the button shows the app is installed %>
+    <% if agent_authorizations.any? %>
+      <details class="mb-3">
+        <summary class="fs-sm fw-bold">Lien d’installation pour d’autres utilisateurs</summary>
+        <div class="mt-2"><%= installation_link %></div>
+      </details>
+    <% else %>
+      <%= installation_link %>
+    <% end %>
   <% end %>
   <p class="fs-sm text-muted">Chaque agent autorise ensuite Pont RDV à son premier clic, pour agir en son nom.</p>
   <details class="mb-3">
@@ -81,7 +103,6 @@
     <%= image_tag "prendre-rdv-pipedrive.png", class: "img-fluid rounded border", loading: "lazy",
                   alt: "Fiche d’une personne dans Pipedrive, le menu « … » ouvert, avec « Prendre RDV » en dernier" %>
   </details>
-  <% agent_authorizations = account.rdvsp_agent_authorizations.order(:created_at) %>
   <% if agent_authorizations.any? %>
     <% names = account.connections.pluck(:provider_user_id, :provider_user_name).to_h %>
     <ul class="list-group list-group-flush pont-rows">

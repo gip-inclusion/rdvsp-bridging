@@ -33,7 +33,7 @@
           <% if link.active? %>
             <div class="mt-2">
               <%= copy_field "partner-link-#{link.id}",
-                             "#{Rails.configuration.x.base_url}#{partner_link_path(link.generate_token_for(:partner_access))}" %>
+                             "#{Rails.configuration.x.base_url}#{partner_link_path(token: link.generate_token_for(:partner_access))}" %>
             </div>
           <% end %>
         </li>
