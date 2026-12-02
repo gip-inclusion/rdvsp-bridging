@@ -45,6 +45,9 @@ RSpec.describe "Partner links: one account's admin without the password" do
       expect(response).to have_http_status(:not_found)
       expect(response.body).to include("plus valable")
 
+      get "/equipe", params: { token: ["nope"] }, headers: browser
+      expect(response).to have_http_status(:not_found)
+
       link.revoke!
       post "/equipe", params: { token: }, headers: browser
       expect(response).to have_http_status(:not_found)

@@ -6,7 +6,7 @@ class PartnerSessionsController < ApplicationController
   layout "public"
 
   before_action only: %i[show create] do
-    @partner_link = PartnerLink.from_token(params[:token])
+    @partner_link = PartnerLink.from_token(params[:token].to_s)
     message("Ce lien n’est plus valable", "Demandez un nouveau lien à l’équipe de Pont RDV.", :not_found) \
       unless @partner_link
   end
