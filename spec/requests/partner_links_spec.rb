@@ -10,12 +10,12 @@ RSpec.describe "Partner links: one account's admin without the password" do
   let(:token) { link.generate_token_for(:partner_access) }
 
   def open_link
-    post "/equipe/#{token}", headers: browser
+    post "/equipe", params: { token: }, headers: browser
   end
 
   describe "opening a link" do
     it "shows a landing page that doesn't count, then counts the click and opens the account" do
-      get "/equipe/#{token}", headers: browser
+      get "/equipe", params: { token: }, headers: browser
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("Massajobs", "Continuer")
@@ -27,13 +27,26 @@ RSpec.describe "Partner links: one account's admin without the password" do
       expect(link.reload).to have_attributes(uses_count: 1, last_used_at: be_present)
     end
 
+    it "keeps the token out of the logs" do
+      log = StringIO.new
+      logger = ActiveSupport::Logger.new(log)
+      Rails.logger.broadcast_to(logger)
+
+      get "/equipe", params: { token: }, headers: browser
+      open_link
+
+      expect(log.string).to include("/equipe?token=[FILTERED]").and not_include(token)
+    ensure
+      Rails.logger.stop_broadcasting_to(logger)
+    end
+
     it "says an unknown or revoked link no longer works" do
-      get "/equipe/nope", headers: browser
+      get "/equipe", params: { token: "nope" }, headers: browser
       expect(response).to have_http_status(:not_found)
       expect(response.body).to include("plus valable")
 
       link.revoke!
-      post "/equipe/#{token}", headers: browser
+      post "/equipe", params: { token: }, headers: browser
       expect(response).to have_http_status(:not_found)
       expect(link.reload.uses_count).to eq(0)
     end
@@ -128,7 +141,8 @@ RSpec.describe "Partner links: one account's admin without the password" do
       expect(response).to redirect_to(account_path)
       created = account.partner_links.sole
       expect(created.label).to eq("Paul")
-      url = "#{Rails.configuration.x.base_url}/equipe/#{created.generate_token_for(:partner_access)}"
+      query = { token: created.generate_token_for(:partner_access) }.to_query
+      url = "#{Rails.configuration.x.base_url}/equipe?#{query}"
 
       get account_path, headers: team
       expect(response.body).to include("Accès partenaire", "Paul", "jamais ouvert", url)

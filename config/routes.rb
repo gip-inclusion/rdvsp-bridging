@@ -22,9 +22,10 @@ Rails.application.routes.draw do
   end
 
   scope "equipe", controller: :partner_sessions do
+    # The token is a query parameter, which the request log filters, not a path segment, which it would show
+    get "/", action: :show, as: :partner_link
+    post "/", action: :create
     delete "/", action: :destroy, as: :partner_session
-    get ":token", action: :show, as: :partner_link, constraints: { token: %r{[^/]+} }
-    post ":token", action: :create, constraints: { token: %r{[^/]+} }
   end
 
   scope "pipedrive", controller: :pipedrive_app do
