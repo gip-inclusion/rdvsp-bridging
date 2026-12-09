@@ -56,6 +56,8 @@ Rails.application.configure do
 
   # Set host to be used by links generated in mailer templates.
   config.action_mailer.default_url_options = { host: URI(config.x.base_url).host }
+  # Without a mail server, alerts only reach the error tracker: don't try localhost:25
+  config.action_mailer.perform_deliveries = ENV["SMTP_ADDRESS"].present?
   if ENV["SMTP_ADDRESS"].present?
     config.action_mailer.delivery_method = :smtp
     config.action_mailer.smtp_settings = {

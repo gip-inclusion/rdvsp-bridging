@@ -11,6 +11,7 @@ class CheckHealthJob < ApplicationJob
   MISSED_IMPORTS = 2
 
   # Also sent to the error tracker, since alert e-mails may not be configured
+  class AccountFailing < StandardError; end
   class ConnectionsSilent < StandardError; end
 
   def perform
@@ -25,6 +26,9 @@ class CheckHealthJob < ApplicationJob
       next unless account.failing_for_too_long?
       next if account.alerted_at&.after?(REALERT_AFTER.ago)
 
+      message = "Account #{account.id} has been failing since #{account.failing_since.iso8601}"
+      Rails.logger.error("[CheckHealthJob] #{message}")
+      Rails.error.report(AccountFailing.new(message), handled: true, severity: :error)
       AlertMailer.account_failing(account).deliver_later
       account.update!(alerted_at: Time.current)
     end

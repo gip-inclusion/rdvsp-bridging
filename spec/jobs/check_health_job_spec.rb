@@ -4,11 +4,14 @@ RSpec.describe CheckHealthJob do
   let(:paris) { Time.find_zone("Europe/Paris") }
 
   it "alerts us and the partner once an account has been failing for over an hour, then daily" do
+    allow(Rails.error).to receive(:report)
     account = create(:account, failing_since: 2.hours.ago, last_error: "token revoked", alert_email: "admin@partner.fr")
     create(:connection, account:)
 
     expect { described_class.perform_now }.to have_enqueued_mail(AlertMailer, :account_failing).with(account)
+    expect(Rails.error).to have_received(:report).with(instance_of(CheckHealthJob::AccountFailing), anything).once
     expect { described_class.perform_now }.not_to have_enqueued_mail(AlertMailer, :account_failing)
+    expect(Rails.error).to have_received(:report).once
   end
 
   it "waits for the grace period" do
