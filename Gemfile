@@ -57,7 +57,7 @@ end
 group :test do
   gem "webmock"
   # The CalDAV client RDV Service Public uses, to test the bridge against it
-  gem "calendav", "~> 0.6"
+  gem "calendav", "~> 0.7"
 end
 
 group :development do
