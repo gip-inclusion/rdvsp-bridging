@@ -5,7 +5,7 @@ gem "rails", "~> 8.1.4"
 # The modern asset pipeline for Rails [https://github.com/rails/propshaft]
 gem "propshaft"
 # Use postgresql as the database for Active Record
-gem "pg", "~> 1.1"
+gem "pg", "~> 1.7"
 gem "strong_migrations"
 # Use the Puma web server [https://github.com/puma/puma]
 gem "puma", ">= 5.0"
@@ -31,7 +31,7 @@ gem "bcrypt", "~> 3.1"
 # OpenStruct results in BaseService (no longer a default gem)
 gem "ostruct"
 # Verifies the clicks Pipedrive signs for the app's link actions
-gem "jwt", "~> 3.3"
+gem "jwt", "~> 3.4"
 gem "sentry-rails"
 gem "sentry-ruby"
 
@@ -57,7 +57,7 @@ end
 group :test do
   gem "webmock"
   # The CalDAV client RDV Service Public uses, to test the bridge against it
-  gem "calendav", "~> 0.6"
+  gem "calendav", "~> 0.7"
 end
 
 group :development do
